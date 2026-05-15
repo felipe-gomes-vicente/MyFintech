@@ -1,8 +1,38 @@
+using Microsoft.EntityFrameworkCore;
+using MyFintech.Application.Interfaces;
+using MyFintech.Application.Services;
+using MyFintech.Domain.Interfaces;
+using MyFintech.Infrastructure.Data;
+using MyFintech.Infrastructure.Repositories;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddEndpointsApiExplorer();
+
+// Database setup
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (connectionString != null)
+{
+    // Emula a injeção do .env para a connection string no formato ${VAR}
+    var dbName = Environment.GetEnvironmentVariable("DB_NAME") ?? "MyFintechDb";
+    var dbUser = Environment.GetEnvironmentVariable("DB_USER") ?? "sa";
+    var dbPass = Environment.GetEnvironmentVariable("DB_PASSWORD");
+    
+    connectionString = connectionString.Replace("${DB_NAME}", dbName)
+                                       .Replace("${DB_USER}", dbUser)
+                                       .Replace("${DB_PASSWORD}", dbPass);
+}
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(connectionString));
+
+// Dependency Injection
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IAccountRepository, AccountRepository>();
+builder.Services.AddScoped<ITransactionService, TransactionService>();
 
 var app = builder.Build();
 
@@ -14,28 +44,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+app.UseAuthorization();
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+app.MapControllers();
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
