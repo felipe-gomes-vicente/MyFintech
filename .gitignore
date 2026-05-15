@@ -1,0 +1,38 @@
+# Ignore environment variables
+.env
+.env.*
+!.env.example
+!.env.test
+
+# .NET Core
+[Bb]in/
+[Oo]bj/
+bin/
+obj/
+appsettings.local.json
+appsettings.Local.json
+
+# Node.js
+node_modules/
+dist/
+dist-ssr/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDEs and OS
+.vscode/
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.user
+*.userprefs
+*.sln.docstates
+prd.md
+
+# Arquivos de configuração sensíveis (Muito Importante!)
+*.user
+*.userosscache
+*.sln.docstates
