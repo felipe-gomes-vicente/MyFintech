@@ -5,6 +5,11 @@ using MyFintech.Domain.Interfaces;
 using MyFintech.Infrastructure.Data;
 using MyFintech.Infrastructure.Repositories;
 
+// Carrega as variáveis de ambiente do arquivo .env
+DotNetEnv.Env.Load(Path.Combine(Directory.GetCurrentDirectory(), "MyFintech.Api", ".env"));
+// Tenta carregar localmente caso a execução já seja dentro da pasta Api
+DotNetEnv.Env.Load(".env");
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
