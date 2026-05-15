@@ -1,0 +1,31 @@
+export const API_URL = import.meta.env.VITE_API_URL;
+
+export async function getBalance(accountId) {
+    const response = await fetch(`${API_URL}/Accounts/${accountId}/balance`);
+    if (!response.ok) throw new Error('Falha ao buscar saldo');
+    return response.json();
+}
+
+export async function getStatement(accountId) {
+    const response = await fetch(`${API_URL}/Accounts/${accountId}/statement`);
+    if (!response.ok) throw new Error('Falha ao buscar extrato');
+    return response.json();
+}
+
+export async function transfer(sourceId, destinationId, amount) {
+    const response = await fetch(`${API_URL}/Transactions/transfer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            sourceAccountId: sourceId,
+            destinationAccountId: destinationId,
+            amount: parseFloat(amount)
+        })
+    });
+    
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.error || 'Erro na transferência');
+    }
+    return data;
+}

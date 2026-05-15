@@ -17,16 +17,32 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
 
+// Configura CORS para o Frontend em React
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
 // Database setup
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 if (connectionString != null)
 {
     // Emula a injeção do .env para a connection string no formato ${VAR}
-    var dbName = Environment.GetEnvironmentVariable("DB_NAME") ?? "MyFintechDb";
-    var dbUser = Environment.GetEnvironmentVariable("DB_USER") ?? "sa";
-    var dbPass = Environment.GetEnvironmentVariable("DB_PASSWORD");
+    // Fail-Fast: Aplicação morre se as configurações estiverem faltando
+    var dbHost = Environment.GetEnvironmentVariable("DB_HOST") ?? throw new InvalidOperationException("Falha de Segurança/Configuração: DB_HOST não encontrado no .env");
+    var dbPort = Environment.GetEnvironmentVariable("DB_PORT") ?? throw new InvalidOperationException("Falha de Segurança/Configuração: DB_PORT não encontrado no .env");
+    var dbName = Environment.GetEnvironmentVariable("DB_NAME") ?? throw new InvalidOperationException("Falha de Segurança/Configuração: DB_NAME não encontrado no .env");
+    var dbUser = Environment.GetEnvironmentVariable("DB_USER") ?? throw new InvalidOperationException("Falha de Segurança/Configuração: DB_USER não encontrado no .env");
+    var dbPass = Environment.GetEnvironmentVariable("DB_PASSWORD") ?? throw new InvalidOperationException("Falha de Segurança/Configuração: DB_PASSWORD não encontrado no .env");
     
-    connectionString = connectionString.Replace("${DB_NAME}", dbName)
+    connectionString = connectionString.Replace("${DB_HOST}", dbHost)
+                                       .Replace("${DB_PORT}", dbPort)
+                                       .Replace("${DB_NAME}", dbName)
                                        .Replace("${DB_USER}", dbUser)
                                        .Replace("${DB_PASSWORD}", dbPass);
 }
@@ -41,6 +57,9 @@ builder.Services.AddScoped<ITransactionService, TransactionService>();
 
 var app = builder.Build();
 
+// Inicializa o banco de dados com os dados de semente (Seed)
+MyFintech.Infrastructure.Data.DbInitializer.Initialize(app.Services);
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -48,6 +67,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("AllowAll");
 
 app.UseAuthorization();
 
