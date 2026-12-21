@@ -4,6 +4,7 @@ using MyFintech.Api.Application.Services;
 using MyFintech.Api.Domain.Interfaces;
 using MyFintech.Api.Infrastructure.Data;
 using MyFintech.Api.Infrastructure.Repositories;
+using MyFintech.Api.Infrastructure.Services;
 
 // Carrega as variáveis de ambiente do arquivo .env
 DotNetEnv.Env.Load(Path.Combine(Directory.GetCurrentDirectory(), "MyFintech.Api", ".env"));
@@ -54,6 +55,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IAccountRepository, AccountRepository>();
 builder.Services.AddScoped<ITransactionService, TransactionService>();
+builder.Services.AddHttpClient<IPixRiskAiService, GeminiPixRiskService>(client =>
+{
+    var timeoutSeconds = int.TryParse(builder.Configuration["GEMINI_TIMEOUT_SECONDS"], out var s) && s > 0 ? s : 8;
+    client.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
+});
 
 var app = builder.Build();
 

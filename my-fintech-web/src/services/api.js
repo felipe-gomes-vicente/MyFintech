@@ -24,7 +24,7 @@ export async function transfer(sourceId, destinationId, amount) {
     });
 
     const text = await response.text();
-    let data = {};
+    let data;
     try {
         data = text ? JSON.parse(text) : {};
     } catch {
@@ -33,6 +33,31 @@ export async function transfer(sourceId, destinationId, amount) {
 
     if (!response.ok) {
         throw new Error(data.error || data.title || 'Erro na transferência');
+    }
+    return data;
+}
+
+export async function analyzePixRisk({ sourceAccountId, destinationAccountId, amount }) {
+    const response = await fetch(`${API_URL}/ai/analyze-pix`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            sourceAccountId,
+            destinationAccountId,
+            amount: Number(amount)
+        })
+    });
+
+    const text = await response.text();
+    let data;
+    try {
+        data = text ? JSON.parse(text) : {};
+    } catch {
+        data = {};
+    }
+
+    if (!response.ok) {
+        throw new Error(data.error || data.title || 'Erro ao analisar risco do Pix.');
     }
     return data;
 }

@@ -40,4 +40,14 @@ Content-Type: application/json
   "amount": 10.00
 }
 
+### Analisar risco do Pix com IA (Gemini + fallback gracioso)
+POST {{MyFintech.Api_HostAddress}}/api/ai/analyze-pix
+Content-Type: application/json
+
+{
+  "sourceAccountId": "{{FelipeId}}",
+  "destinationAccountId": "{{JoaoId}}",
+  "amount": 150.00
+}
+
 ###

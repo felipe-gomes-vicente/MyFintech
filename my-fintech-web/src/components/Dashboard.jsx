@@ -1,11 +1,38 @@
-import { useState, useEffect } from 'react';
-import { getBalance, getStatement, transfer } from '../services/api';
+import { useState, useEffect, useCallback } from 'react';
+import { getBalance, getStatement, transfer, analyzePixRisk } from '../services/api';
 
 // IDs correspondentes ao Seed gerado no Backend
 const USERS = [
   { id: '11111111-1111-1111-1111-111111111111', name: 'Conta do Felipe (Principal)' },
   { id: '22222222-2222-2222-2222-222222222222', name: 'João (Destinatário)' }
 ];
+
+const RISK_STYLES = {
+  low: {
+    box: 'border-emerald-500/40 bg-emerald-950/50 text-emerald-200',
+    badge: 'bg-emerald-500/20 text-emerald-300',
+    title: 'Risco baixo',
+    subtitle: 'Transferência compatível com o histórico.'
+  },
+  medium: {
+    box: 'border-amber-500/40 bg-amber-950/50 text-amber-200',
+    badge: 'bg-amber-500/20 text-amber-300',
+    title: 'Atenção',
+    subtitle: 'Revise o destino e o valor antes de confirmar.'
+  },
+  high: {
+    box: 'border-red-500/40 bg-red-950/50 text-red-200',
+    badge: 'bg-red-500/20 text-red-300',
+    title: 'Risco elevado detectado',
+    subtitle: 'Recomendamos não prosseguir.'
+  },
+  unavailable: {
+    box: 'border-slate-500/40 bg-slate-700/40 text-slate-200',
+    badge: 'bg-slate-600/50 text-slate-300',
+    title: 'Análise automática indisponível',
+    subtitle: 'Você pode revisar manualmente e decidir.'
+  }
+};
 
 export default function Dashboard() {
   const [currentUser, setCurrentUser] = useState(USERS[0]);
@@ -16,28 +43,79 @@ export default function Dashboard() {
   const [destAccountId, setDestAccountId] = useState(USERS[1].id);
   const [amount, setAmount] = useState('');
   const [loading, setLoading] = useState(false);
+  const [analyzingRisk, setAnalyzingRisk] = useState(false);
+  const [riskResult, setRiskResult] = useState(null);
   const [message, setMessage] = useState({ text: '', type: '' });
 
-  const loadData = async () => {
+  const loadData = useCallback(async (userId) => {
     try {
-      const balData = await getBalance(currentUser.id);
+      const balData = await getBalance(userId);
       setBalance(balData.balance);
-      const stmtData = await getStatement(currentUser.id);
+      const stmtData = await getStatement(userId);
       setStatement(stmtData);
     } catch (err) {
       console.error(err);
       setMessage({ text: 'Não foi possível carregar os dados da conta. Verifique se a API está rodando.', type: 'error' });
     }
-  };
+  }, []);
 
   useEffect(() => {
-    const nextDest = USERS.find(u => u.id !== currentUser.id);
+    let cancelled = false;
+    (async () => {
+      try {
+        const balData = await getBalance(currentUser.id);
+        const stmtData = await getStatement(currentUser.id);
+        if (!cancelled) {
+          setBalance(balData.balance);
+          setStatement(stmtData);
+        }
+      } catch (err) {
+        console.error(err);
+        if (!cancelled) {
+          setMessage({ text: 'Não foi possível carregar os dados da conta. Verifique se a API está rodando.', type: 'error' });
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser.id]);
+
+  const handleUserChange = (e) => {
+    const selectedUser = USERS.find(u => u.id === e.target.value);
+    if (!selectedUser) return;
+    setCurrentUser(selectedUser);
+    const nextDest = USERS.find(u => u.id !== selectedUser.id);
     if (nextDest) {
       setDestAccountId(nextDest.id);
     }
+    setRiskResult(null);
     setMessage({ text: '', type: '' });
-    loadData();
-  }, [currentUser]);
+  };
+
+  const handleAnalyzeRisk = async () => {
+    if (!destAccountId || !amount || Number(amount) <= 0) {
+      setMessage({ text: 'Informe um destino e um valor maior que zero para analisar o risco.', type: 'error' });
+      return;
+    }
+
+    setAnalyzingRisk(true);
+    setRiskResult(null);
+    setMessage({ text: '', type: '' });
+
+    try {
+      const result = await analyzePixRisk({
+        sourceAccountId: currentUser.id,
+        destinationAccountId: destAccountId,
+        amount
+      });
+      setRiskResult(result);
+    } catch (err) {
+      setMessage({ text: err.message, type: 'error' });
+    } finally {
+      setAnalyzingRisk(false);
+    }
+  };
 
   const handleTransfer = async (e) => {
     e.preventDefault();
@@ -48,13 +126,16 @@ export default function Dashboard() {
       await transfer(currentUser.id, destAccountId, amount);
       setMessage({ text: 'Transferência Pix realizada com sucesso!', type: 'success' });
       setAmount('');
-      loadData(); // refresh data
+      setRiskResult(null);
+      loadData(currentUser.id); // refresh data
     } catch (err) {
       setMessage({ text: err.message, type: 'error' });
     } finally {
       setLoading(false);
     }
   };
+
+  const riskStyle = riskResult ? (RISK_STYLES[riskResult.riskLevel] || RISK_STYLES.medium) : null;
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 font-sans p-4 md:p-8">
@@ -71,7 +152,7 @@ export default function Dashboard() {
             <select
               className="bg-slate-700 border border-slate-600 text-white text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-2.5 outline-none transition-all"
               value={currentUser.id}
-              onChange={(e) => setCurrentUser(USERS.find(u => u.id === e.target.value))}
+              onChange={handleUserChange}
             >
               {USERS.map(u => (
                 <option key={u.id} value={u.id}>{u.name}</option>
@@ -108,7 +189,10 @@ export default function Dashboard() {
                     required
                     className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg focus:ring-emerald-500 focus:border-emerald-500 p-2.5 outline-none transition-all"
                     value={destAccountId}
-                    onChange={(e) => setDestAccountId(e.target.value)}
+                    onChange={(e) => {
+                      setDestAccountId(e.target.value);
+                      setRiskResult(null);
+                    }}
                   >
                     <option value="" disabled>Selecione um destino...</option>
                     {USERS.filter(u => u.id !== currentUser.id).map(u => (
@@ -132,16 +216,43 @@ export default function Dashboard() {
                       placeholder="0,00"
                       className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-2.5 pl-10 outline-none transition-all"
                       value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
+                      onChange={(e) => {
+                        setAmount(e.target.value);
+                        setRiskResult(null);
+                      }}
                     />
                   </div>
                 </div>
+
+                {riskResult && riskStyle && (
+                  <div className={`p-3 rounded-lg border text-sm space-y-1 ${riskStyle.box}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold">{riskStyle.title}</span>
+                      {!riskResult.usedFallback && (
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${riskStyle.badge}`}>
+                          Score {riskResult.riskScore}/100
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs opacity-90">{riskResult.reason}</p>
+                    <p className="text-xs opacity-75">{riskStyle.subtitle}</p>
+                  </div>
+                )}
 
                 {message.text && (
                   <div className={`p-3 rounded-lg text-sm ${message.type === 'error' ? 'bg-red-900/50 text-red-200 border border-red-800' : 'bg-emerald-900/50 text-emerald-200 border border-emerald-800'}`}>
                     {message.text}
                   </div>
                 )}
+
+                <button
+                  type="button"
+                  onClick={handleAnalyzeRisk}
+                  disabled={analyzingRisk || loading}
+                  className="w-full text-cyan-200 bg-slate-700 hover:bg-slate-600 border border-cyan-500/40 focus:ring-4 focus:ring-cyan-900 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-all disabled:opacity-50 flex justify-center items-center cursor-pointer"
+                >
+                  {analyzingRisk ? 'Analisando risco...' : 'Analisar risco com IA'}
+                </button>
 
                 <button
                   type="submit"

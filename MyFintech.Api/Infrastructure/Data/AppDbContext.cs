@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
 
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
+    public DbSet<PixRiskAnalysis> PixRiskAnalyses => Set<PixRiskAnalysis>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
