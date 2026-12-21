@@ -1,4 +1,4 @@
-namespace MyFintech.Domain.Entities;
+namespace MyFintech.Api.Domain.Entities;
 
 public class Account
 {

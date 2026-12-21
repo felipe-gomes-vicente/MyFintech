@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using MyFintech.Application.Interfaces;
-using MyFintech.Application.Services;
-using MyFintech.Domain.Interfaces;
-using MyFintech.Infrastructure.Data;
-using MyFintech.Infrastructure.Repositories;
+using MyFintech.Api.Application.Interfaces;
+using MyFintech.Api.Application.Services;
+using MyFintech.Api.Domain.Interfaces;
+using MyFintech.Api.Infrastructure.Data;
+using MyFintech.Api.Infrastructure.Repositories;
 
 // Carrega as variáveis de ambiente do arquivo .env
 DotNetEnv.Env.Load(Path.Combine(Directory.GetCurrentDirectory(), "MyFintech.Api", ".env"));
@@ -58,7 +58,7 @@ builder.Services.AddScoped<ITransactionService, TransactionService>();
 var app = builder.Build();
 
 // Inicializa o banco de dados com os dados de semente (Seed)
-MyFintech.Infrastructure.Data.DbInitializer.Initialize(app.Services);
+MyFintech.Api.Infrastructure.Data.DbInitializer.Initialize(app.Services);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

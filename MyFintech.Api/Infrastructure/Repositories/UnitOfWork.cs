@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore.Storage;
-using MyFintech.Domain.Interfaces;
-using MyFintech.Infrastructure.Data;
+using MyFintech.Api.Domain.Interfaces;
+using MyFintech.Api.Infrastructure.Data;
 
-namespace MyFintech.Infrastructure.Repositories;
+namespace MyFintech.Api.Infrastructure.Repositories;
 
 public class UnitOfWork : IUnitOfWork, IAsyncDisposable
 {
@@ -27,6 +27,8 @@ public class UnitOfWork : IUnitOfWork, IAsyncDisposable
             if (_transaction != null)
             {
                 await _transaction.CommitAsync();
+                await _transaction.DisposeAsync();
+                _transaction = null;
             }
         }
         catch
@@ -41,6 +43,8 @@ public class UnitOfWork : IUnitOfWork, IAsyncDisposable
         if (_transaction != null)
         {
             await _transaction.RollbackAsync();
+            await _transaction.DisposeAsync();
+            _transaction = null;
         }
     }
 
@@ -49,6 +53,7 @@ public class UnitOfWork : IUnitOfWork, IAsyncDisposable
         if (_transaction != null)
         {
             await _transaction.DisposeAsync();
+            _transaction = null;
         }
     }
 }

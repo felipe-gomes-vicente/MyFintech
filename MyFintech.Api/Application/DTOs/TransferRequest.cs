@@ -1,4 +1,4 @@
-namespace MyFintech.Application.DTOs;
+namespace MyFintech.Api.Application.DTOs;
 
 public class TransferRequest
 {

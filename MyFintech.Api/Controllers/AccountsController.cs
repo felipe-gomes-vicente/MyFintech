@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using MyFintech.Domain.Interfaces;
+using MyFintech.Api.Domain.Interfaces;
 
 namespace MyFintech.Api.Controllers;
 

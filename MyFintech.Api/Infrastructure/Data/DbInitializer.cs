@@ -1,7 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using MyFintech.Domain.Entities;
+using MyFintech.Api.Domain.Entities;
 
-namespace MyFintech.Infrastructure.Data;
+namespace MyFintech.Api.Infrastructure.Data;
 
 public static class DbInitializer
 {
@@ -9,6 +10,9 @@ public static class DbInitializer
     {
         using var scope = serviceProvider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        // Aplica as migrations pendentes e cria o banco caso não exista
+        context.Database.Migrate();
 
         // Se já tiver alguma conta, o banco já foi populado.
         if (context.Accounts.Any())

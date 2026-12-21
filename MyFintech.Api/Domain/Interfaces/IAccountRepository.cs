@@ -1,6 +1,6 @@
-using MyFintech.Domain.Entities;
+using MyFintech.Api.Domain.Entities;
 
-namespace MyFintech.Domain.Interfaces;
+namespace MyFintech.Api.Domain.Interfaces;
 
 public interface IAccountRepository
 {

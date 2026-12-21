@@ -26,12 +26,17 @@ export default function Dashboard() {
       setStatement(stmtData);
     } catch (err) {
       console.error(err);
+      setMessage({ text: 'Não foi possível carregar os dados da conta. Verifique se a API está rodando.', type: 'error' });
     }
   };
 
   useEffect(() => {
-    loadData();
+    const nextDest = USERS.find(u => u.id !== currentUser.id);
+    if (nextDest) {
+      setDestAccountId(nextDest.id);
+    }
     setMessage({ text: '', type: '' });
+    loadData();
   }, [currentUser]);
 
   const handleTransfer = async (e) => {

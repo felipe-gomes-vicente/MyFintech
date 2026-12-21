@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using MyFintech.Infrastructure.Data;
+using MyFintech.Api.Infrastructure.Data;
 
 #nullable disable
 
-namespace MyFintech.Infrastructure.Migrations
+namespace MyFintech.Api.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20260515160759_InitialCreate")]
@@ -25,7 +25,7 @@ namespace MyFintech.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("MyFintech.Domain.Entities.Account", b =>
+            modelBuilder.Entity("MyFintech.Api.Domain.Entities.Account", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -48,7 +48,7 @@ namespace MyFintech.Infrastructure.Migrations
                     b.ToTable("Accounts");
                 });
 
-            modelBuilder.Entity("MyFintech.Domain.Entities.Transaction", b =>
+            modelBuilder.Entity("MyFintech.Api.Domain.Entities.Transaction", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -76,15 +76,15 @@ namespace MyFintech.Infrastructure.Migrations
                     b.ToTable("Transactions");
                 });
 
-            modelBuilder.Entity("MyFintech.Domain.Entities.Transaction", b =>
+            modelBuilder.Entity("MyFintech.Api.Domain.Entities.Transaction", b =>
                 {
-                    b.HasOne("MyFintech.Domain.Entities.Account", "DestinationAccount")
+                    b.HasOne("MyFintech.Api.Domain.Entities.Account", "DestinationAccount")
                         .WithMany()
                         .HasForeignKey("DestinationAccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("MyFintech.Domain.Entities.Account", "SourceAccount")
+                    b.HasOne("MyFintech.Api.Domain.Entities.Account", "SourceAccount")
                         .WithMany()
                         .HasForeignKey("SourceAccountId")
                         .OnDelete(DeleteBehavior.Restrict)

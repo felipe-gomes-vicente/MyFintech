@@ -1,9 +1,9 @@
-using MyFintech.Application.DTOs;
-using MyFintech.Application.Interfaces;
-using MyFintech.Domain.Entities;
-using MyFintech.Domain.Interfaces;
+using MyFintech.Api.Application.DTOs;
+using MyFintech.Api.Application.Interfaces;
+using MyFintech.Api.Domain.Entities;
+using MyFintech.Api.Domain.Interfaces;
 
-namespace MyFintech.Application.Services;
+namespace MyFintech.Api.Application.Services;
 
 public class TransactionService : ITransactionService
 {

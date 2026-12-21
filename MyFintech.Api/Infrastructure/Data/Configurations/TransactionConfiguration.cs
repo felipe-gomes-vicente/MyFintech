@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using MyFintech.Domain.Entities;
+using MyFintech.Api.Domain.Entities;
 
-namespace MyFintech.Infrastructure.Data.Configurations;
+namespace MyFintech.Api.Infrastructure.Data.Configurations;
 
 public class TransactionConfiguration : IEntityTypeConfiguration<Transaction>
 {

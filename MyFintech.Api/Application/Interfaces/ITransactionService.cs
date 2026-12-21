@@ -1,6 +1,6 @@
-using MyFintech.Application.DTOs;
+using MyFintech.Api.Application.DTOs;
 
-namespace MyFintech.Application.Interfaces;
+namespace MyFintech.Api.Application.Interfaces;
 
 public interface ITransactionService
 {

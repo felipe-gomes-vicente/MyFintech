@@ -1,4 +1,4 @@
-namespace MyFintech.Domain.Interfaces;
+namespace MyFintech.Api.Domain.Interfaces;
 
 public interface IUnitOfWork
 {

@@ -22,10 +22,17 @@ export async function transfer(sourceId, destinationId, amount) {
             amount: parseFloat(amount)
         })
     });
-    
-    const data = await response.json();
+
+    const text = await response.text();
+    let data = {};
+    try {
+        data = text ? JSON.parse(text) : {};
+    } catch {
+        data = {};
+    }
+
     if (!response.ok) {
-        throw new Error(data.error || 'Erro na transferência');
+        throw new Error(data.error || data.title || 'Erro na transferência');
     }
     return data;
 }

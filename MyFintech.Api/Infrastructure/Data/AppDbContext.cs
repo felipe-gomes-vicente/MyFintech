@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using MyFintech.Domain.Entities;
+using MyFintech.Api.Domain.Entities;
 using System.Reflection;
 
-namespace MyFintech.Infrastructure.Data;
+namespace MyFintech.Api.Infrastructure.Data;
 
 public class AppDbContext : DbContext
 {

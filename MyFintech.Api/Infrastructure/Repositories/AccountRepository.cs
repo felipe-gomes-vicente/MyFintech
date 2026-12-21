@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using MyFintech.Domain.Entities;
-using MyFintech.Domain.Interfaces;
-using MyFintech.Infrastructure.Data;
+using MyFintech.Api.Domain.Entities;
+using MyFintech.Api.Domain.Interfaces;
+using MyFintech.Api.Infrastructure.Data;
 
-namespace MyFintech.Infrastructure.Repositories;
+namespace MyFintech.Api.Infrastructure.Repositories;
 
 public class AccountRepository : IAccountRepository
 {

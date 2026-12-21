@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using MyFintech.Application.DTOs;
-using MyFintech.Application.Interfaces;
+using MyFintech.Api.Application.DTOs;
+using MyFintech.Api.Application.Interfaces;
 
 namespace MyFintech.Api.Controllers;
 
