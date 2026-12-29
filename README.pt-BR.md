@@ -6,6 +6,17 @@ Aplicação financeira *end-to-end* focada em integridade transacional (**ACID**
 
 ---
 
+## Demonstração
+
+![Demo MyFintech](myfintech-demo.gif)
+
+**[Assistir ao vídeo completo em HD (`myfintech-demo.mp4` — 1280x720, 30fps)](myfintech-demo.mp4)**
+
+> Gravado ao vivo com a API `.NET 10`, SQL Server, frontend React e Google Gemini em execução:
+> saldo e extrato em tempo real, análise de risco baixo (`Score 10/100`), transferência Pix atômica (ACID), crédito instantâneo no destinatário, alerta de risco elevado (`Score 85/100`) e bloqueio de saldo insuficiente (`HTTP 400`).
+
+---
+
 ## Sumário
 
 - [Funcionalidades](#funcionalidades)

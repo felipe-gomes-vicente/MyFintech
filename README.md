@@ -6,6 +6,17 @@ An end-to-end financial application focused on **ACID** transactional integrity 
 
 ---
 
+## Live Demo
+
+![MyFintech Demo](myfintech-demo.gif)
+
+**[Watch the full HD video (`myfintech-demo.mp4` — 1280x720, 30fps)](myfintech-demo.mp4)**
+
+> Recorded live against the running `.NET 10` API, SQL Server, React frontend, and Google Gemini API:
+> real-time balance & statement, low-risk AI check (`Score 10/100`), atomic Pix transfer (ACID), instant recipient update, high-risk AI alert (`Score 85/100`), and insufficient-balance protection (`HTTP 400`).
+
+---
+
 ## Table of Contents
 
 - [Features](#features)
